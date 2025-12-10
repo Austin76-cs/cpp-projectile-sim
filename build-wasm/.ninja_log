@@ -1,0 +1,8 @@
+# ninja log v7
+12	417	7870739552606368	CMakeFiles/projectile_sim.dir/src/Projectile.cpp.o	c531f1ec12ab1790
+44	1191	7870739552931715	CMakeFiles/simulator.dir/src/main.cpp.o	5f5a9027b2f45121
+27	1199	7870739552761484	CMakeFiles/projectile_sim.dir/src/Simulator.cpp.o	14f4f7f9759e7aec
+1199	1520	7870739564480092	libprojectile_sim.a	8b9f50446e16efb8
+1520	2694	7870739567686727	simulator.js	564fea88bb11b3e5
+21	1392	7870741735272574	CMakeFiles/simulator.dir/src/main.cpp.o	5f5a9027b2f45121
+1392	2190	7870741748978036	simulator.js	564fea88bb11b3e5

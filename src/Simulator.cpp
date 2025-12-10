@@ -64,14 +64,8 @@ void Simulator::rk4Step(Projectile& proj, double dt) const {
 std::vector<Telemetry> Simulator::run(Projectile& proj) {
     std::vector<Telemetry> log;
     double t = 0.0;
-
-    // Initial state
-    log.push_back({t, proj.position(), proj.velocity()});
-
-    while (proj.position().y >= 0.0) {
-        rk4Step(proj, dt_);
-        t += dt_;
-        log.push_back({t, proj.position(), proj.velocity()});
+    while (!step(proj, t, log)) {
+        // loop until finished
     }
     return log;
 }
@@ -87,5 +81,22 @@ void Simulator::writeCsv(const std::string& filename, const std::vector<Telemetr
             << entry.velocity.x << ','
             << entry.velocity.y << '\n';
     }
+}
+
+bool Simulator::step(Projectile& proj, double& time, std::vector<Telemetry>& log) {
+    if (log.empty()) {
+        // initial sample
+        log.push_back({time, proj.position(), proj.velocity()});
+    }
+
+    if (proj.position().y < 0.0) {
+        return true;
+    }
+
+    rk4Step(proj, dt_);
+    time += dt_;
+    log.push_back({time, proj.position(), proj.velocity()});
+
+    return proj.position().y < 0.0;
 }
 

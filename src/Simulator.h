@@ -16,6 +16,9 @@ public:
     // Runs until projectile.y < 0; returns telemetry log.
     std::vector<Telemetry> run(Projectile& proj);
 
+    // Single integration step; appends telemetry. Returns true when finished (y < 0).
+    bool step(Projectile& proj, double& time, std::vector<Telemetry>& log);
+
     // Write telemetry to CSV file.
     static void writeCsv(const std::string& filename, const std::vector<Telemetry>& data);
 

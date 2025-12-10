@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Projectile Simulation (WASM)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 1rem; }
+    #log { width: 100%; height: 300px; white-space: pre; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Projectile Simulation (WebAssembly)</h1>
+  <button id="runBtn">Run Simulation</button>
+  <div id="status">Status: idle</div>
+  <textarea id="log" readonly></textarea>
+  <canvas id="trajChart" width="800" height="400"></canvas>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const logEl = document.getElementById('log');
+    const chartEl = document.getElementById('trajChart');
+    let chartInstance = null;
+
+    function plotTrajectory(data) {
+      const xs = data.map(d => d.posX);
+      const ys = data.map(d => d.posY);
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+      chartInstance = new Chart(chartEl.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: xs,
+          datasets: [{
+            label: 'Trajectory',
+            data: ys,
+            borderColor: 'blue',
+            borderWidth: 1,
+            pointRadius: 0
+          }]
+        },
+        options: {
+          animation: false,
+          responsive: false,
+          scales: {
+            x: { type: 'linear', title: { display: true, text: 'Downrange X (m)' } },
+            y: { title: { display: true, text: 'Altitude Y (m)' } }
+          }
+        }
+      });
+    }
+
+    document.getElementById('runBtn').addEventListener('click', () => {
+      statusEl.textContent = 'Status: running...';
+      logEl.value = '';
+      Module.start_simulation();
+    });
+
+    // Poll for completion and dump trajectory when available.
+    function pollResults() {
+      try {
+        const data = Module.get_trajectory();
+        if (data && data.length > 0) {
+          statusEl.textContent = 'Status: completed';
+          const lines = ['Time,PosX,PosY,VelX,VelY'];
+          for (let i = 0; i < data.length; ++i) {
+            const d = data[i];
+            lines.push([d.time, d.posX, d.posY, d.velX, d.velY].join(','));
+          }
+          logEl.value = lines.join('\n');
+          plotTrajectory(data);
+        } else {
+          statusEl.textContent = 'Status: running...';
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      requestAnimationFrame(pollResults);
+    }
+
+    // Emscripten module loader will set Module; start polling when ready.
+    var Module = {
+      onRuntimeInitialized() {
+        statusEl.textContent = 'Status: ready';
+        pollResults();
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="build-wasm/simulator.js"></script>
+</body>
+</html>
+

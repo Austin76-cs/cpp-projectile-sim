@@ -1,0 +1,4 @@
+C:/Users/popta/Desktop/Physics Sim/build-wasm/CMakeFiles/projectile_sim.dir
+C:/Users/popta/Desktop/Physics Sim/build-wasm/CMakeFiles/simulator.dir
+C:/Users/popta/Desktop/Physics Sim/build-wasm/CMakeFiles/edit_cache.dir
+C:/Users/popta/Desktop/Physics Sim/build-wasm/CMakeFiles/rebuild_cache.dir
