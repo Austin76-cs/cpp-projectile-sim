@@ -1,0 +1,10 @@
+^C:\USERS\POPTA\DESKTOP\PHYSICS SIM\BUILD\CMAKEFILES\6D6B4403DEEAD060EBF08C78B5F0CB80\GENERATE.STAMP.RULE
+setlocal
+C:\Users\popta\AppData\Local\Programs\Python\Python312\Lib\site-packages\cmake\data\bin\cmake.exe "-SC:/Users/popta/Desktop/Physics Sim" "-BC:/Users/popta/Desktop/Physics Sim/build" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "C:/Users/popta/Desktop/Physics Sim/build/ProjectileSim.sln"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

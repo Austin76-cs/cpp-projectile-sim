@@ -1,0 +1,4 @@
+C:/Users/popta/Desktop/Physics Sim/build/CMakeFiles/projectile_sim.dir
+C:/Users/popta/Desktop/Physics Sim/build/CMakeFiles/simulator.dir
+C:/Users/popta/Desktop/Physics Sim/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/popta/Desktop/Physics Sim/build/CMakeFiles/ZERO_CHECK.dir
