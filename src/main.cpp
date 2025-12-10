@@ -70,18 +70,22 @@ void sim_loop() {
     }
 }
 
-void start_simulation() {
-    // Environment setup (same defaults as desktop)
+void start_simulation(double mass,
+                      double dragCoeff,
+                      double area,
+                      double launchSpeed,
+                      double launchAngleDeg,
+                      double windX,
+                      double windY,
+                      double airDensity,
+                      double gravity,
+                      double dt) {
+    // Environment setup (defaults mirrored from desktop, override via parameters)
     Environment env;
-    env.airDensity = 1.225;
-    env.wind = Vector2{0.0, 0.0};
-    env.gravity = -9.81;
+    env.airDensity = airDensity;
+    env.wind = Vector2{windX, windY};
+    env.gravity = gravity;
 
-    double mass = 46.7;
-    double dragCoeff = 0.295;
-    double area = 0.01885;
-    double launchSpeed = 800.0;
-    double launchAngleDeg = 45.0;
     constexpr double pi = 3.14159265358979323846;
     double launchAngleRad = launchAngleDeg * pi / 180.0;
     Vector2 initialPos{0.0, 0.0};
@@ -91,7 +95,6 @@ void start_simulation() {
     };
 
     g_proj = std::make_unique<Projectile>(mass, dragCoeff, area, initialPos, initialVel);
-    double dt = 0.01;
     g_sim = std::make_unique<Simulator>(dt, env);
     g_log.clear();
     g_time = 0.0;
