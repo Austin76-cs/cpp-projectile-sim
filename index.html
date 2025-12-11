@@ -2,23 +2,164 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Projectile Simulation (WASM)</title>
+  <title>Projectile Simulation V2 (WASM)</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 1rem; }
-    #log { width: 100%; height: 300px; white-space: pre; overflow: auto; }
+    :root {
+      --bg: #0b1020;
+      --card: #0f172a;
+      --panel: #11182d;
+      --muted: #a5b4fc;
+      --text: #e5e7eb;
+      --accent: #7c3aed;
+      --accent-2: #22d3ee;
+      --border: #1f2a44;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 2rem 1rem 3rem;
+      background: radial-gradient(circle at 20% 20%, rgba(124,58,237,0.08), transparent 30%),
+                  radial-gradient(circle at 80% 0%, rgba(34,211,238,0.08), transparent 25%),
+                  var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    h1 { margin: 0 0 0.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .card {
+      background: linear-gradient(135deg, rgba(124,58,237,0.07), rgba(34,211,238,0.05) 60%, rgba(15,23,42,0.9));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 0.75rem;
+    }
+    input, button, textarea {
+      background: #0c1326;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, button:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 2px rgba(34,211,238,0.25);
+    }
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+      color: #0b1020;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 8px 20px rgba(124,58,237,0.25);
+    }
+    button:hover { filter: brightness(1.05); }
+    #log {
+      width: 100%;
+      height: 120px;
+      white-space: pre;
+      overflow: auto;
+      font-size: 12px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+    }
+    #summary {
+      margin: 0.5rem 0;
+      padding: 0.9rem 1rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+    #instructions {
+      margin: 0 0 0.5rem 0;
+      color: #e5e7f0;
+      font-weight: 600;
+    }
+    #scenario {
+      margin: 0 0 0.5rem 0;
+      padding: 0.9rem 1rem;
+      background: #f1f5f9;
+      border: 1px solid rgba(124,58,237,0.35);
+      color: #0b1020;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-weight: 600;
+    }
+    canvas {
+      margin-top: 1rem;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+    .row > div { margin-bottom: 0.5rem; color: var(--muted); }
+    label { color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
-  <h1>Projectile Simulation (WebAssembly)</h1>
-  <button id="runBtn">Run Simulation</button>
-  <div id="status">Status: idle</div>
-  <textarea id="log" readonly></textarea>
-  <canvas id="trajChart" width="800" height="400"></canvas>
+  <div class="container">
+    <h1>Projectile Simulation (WebAssembly)</h1>
+    <div id="instructions">
+      Virtual artillery shot. Adjust the inputs below, then click Run. The chart shows altitude vs. distance; the table lists the sampled telemetry.
+    </div>
+    <div id="scenario" style="margin:0.5rem 0 1rem 0; padding:0.75rem; background:#eef3ff; border:1px solid #c8d5ff;">
+      Default scenario: 155 mm shell (~46.7 kg), Cd=0.295, area=0.01885 m², launch 800 m/s at 45°, air density 1.225 kg/m³, no wind, gravity -9.81 m/s², RK4 dt=0.01 s.
+    </div>
+    <div class="row" style="gap:0.75rem; align-items:flex-end; flex-wrap:wrap;">
+      <div>
+        <label>Mass (kg)<br><input id="inpMass" type="number" step="0.01" value="46.7"></label>
+      </div>
+      <div>
+        <label>Drag coeff (Cd)<br><input id="inpCd" type="number" step="0.001" value="0.295"></label>
+      </div>
+      <div>
+        <label>Area (m²)<br><input id="inpArea" type="number" step="0.00001" value="0.01885"></label>
+      </div>
+      <div>
+        <label>Launch speed (m/s)<br><input id="inpSpeed" type="number" step="1" value="800"></label>
+      </div>
+      <div>
+        <label>Launch angle (deg)<br><input id="inpAngle" type="number" step="0.1" value="45"></label>
+      </div>
+      <div>
+        <label>Wind X (m/s)<br><input id="inpWindX" type="number" step="0.1" value="0"></label>
+      </div>
+      <div>
+        <label>Wind Y (m/s)<br><input id="inpWindY" type="number" step="0.1" value="0"></label>
+      </div>
+      <div>
+        <label>Air density (kg/m³)<br><input id="inpRho" type="number" step="0.001" value="1.225"></label>
+      </div>
+      <div>
+        <label>Gravity (m/s², negative down)<br><input id="inpG" type="number" step="0.01" value="-9.81"></label>
+      </div>
+      <div>
+        <label>dt (s)<br><input id="inpDt" type="number" step="0.001" value="0.01"></label>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <button id="runBtn">Run Simulation</button>
+      </div>
+      <div id="status">Status: idle</div>
+    </div>
+    <div id="summary">Flight summary will appear here after the run.</div>
+    <textarea id="log" readonly></textarea>
+    <canvas id="trajChart" width="900" height="420"></canvas>
+  </div>
 
   <script>
     const statusEl = document.getElementById('status');
     const logEl = document.getElementById('log');
     const chartEl = document.getElementById('trajChart');
+    const summaryEl = document.getElementById('summary');
     let chartInstance = null;
 
     function plotTrajectory(data) {
@@ -50,10 +191,38 @@
       });
     }
 
+    function summarize(data) {
+      if (!data || data.length === 0) {
+        summaryEl.textContent = 'Flight summary will appear here after the run.';
+        return;
+      }
+      const last = data[data.length - 1];
+      const maxY = data.reduce((m, d) => Math.max(m, d.posY), 0);
+      const maxYx = data.reduce((best, d) => d.posY > best.posY ? d : best, data[0]).posX;
+      const range = last.posX;
+      const flightTime = last.time;
+      summaryEl.textContent = `Range: ${range.toFixed(1)} m | Peak height: ${maxY.toFixed(1)} m at X=${maxYx.toFixed(1)} m | Flight time: ${flightTime.toFixed(2)} s`;
+    }
+
+    function readInput(id, fallback) {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) ? v : fallback;
+    }
+
     document.getElementById('runBtn').addEventListener('click', () => {
       statusEl.textContent = 'Status: running...';
       logEl.value = '';
-      Module.start_simulation();
+      const mass = readInput('inpMass', 46.7);
+      const cd = readInput('inpCd', 0.295);
+      const area = readInput('inpArea', 0.01885);
+      const speed = readInput('inpSpeed', 800);
+      const angle = readInput('inpAngle', 45);
+      const windX = readInput('inpWindX', 0);
+      const windY = readInput('inpWindY', 0);
+      const rho = readInput('inpRho', 1.225);
+      const g = readInput('inpG', -9.81);
+      const dt = readInput('inpDt', 0.01);
+      Module.start_simulation(mass, cd, area, speed, angle, windX, windY, rho, g, dt);
     });
 
     // Poll for completion and dump trajectory when available.
@@ -69,6 +238,7 @@
           }
           logEl.value = lines.join('\n');
           plotTrajectory(data);
+          summarize(data);
         } else {
           statusEl.textContent = 'Status: running...';
         }
